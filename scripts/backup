@@ -19,10 +19,8 @@ ynh_script_progression --message="Backing up database..." --weight=5
 # Çalışan database doğrudan kopyalanmaz (yazma sırasında bozuk yedek olabilir);
 # önce tutarlı bir anlık kopya alınır. ynh_backup dosyayı bu script bittikten sonra
 # kopyaladığı için anlık kopya burada silinmez (bir sonraki yedekte üzerine yazılır).
-snapshot_database
-if [ -f "$data_dir/prisma/backup-snapshot.db" ]; then
-    ynh_backup --src_path="$data_dir/prisma/backup-snapshot.db" --dest_path="database.db"
-fi
+snapshot_database || exit 1
+ynh_backup --src_path="$data_dir/prisma/backup-snapshot.db" --dest_path="database.db"
 
 #=================================================
 # BACKUP THE DATA DIRECTORY
