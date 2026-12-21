@@ -60,15 +60,46 @@ EOF2
 }
 
 # YunoHost yedeği için database'in tutarlı anlık kopyasını $data_dir/prisma/backup-snapshot.db'ye alır.
-# Container çalışmıyorsa (veya eski imajda db-backup.js yoksa) dosya doğrudan kopyalanır
-# (container kapalıyken yazma olmadığı için bu güvenlidir).
+# Docker kullanılamazsa WAL içindeki kayıtları da SQLite üzerinden al.
 snapshot_database() {
     local snapshot="$data_dir/prisma/backup-snapshot.db"
-    rm -f "$snapshot"
-    if docker exec "$app" node /app/db-backup.js /app/prisma/backup-snapshot.db 2>/dev/null; then
+    local source_db="$data_dir/prisma/dev.db"
+    if [ ! -s "$source_db" ]; then
+        echo "Kaynak veritabanı yok veya boş: $source_db" >&2
+        return 1
+    fi
+    local candidate="backup-snapshot-$$.db"
+    if docker exec "$app" node /app/db-backup.js "/app/prisma/$candidate" 2>/dev/null &&
+        [ -s "$data_dir/prisma/$candidate" ]; then
+        mv -f "$data_dir/prisma/$candidate" "$snapshot" || return 1
         return 0
     fi
-    if [ -f "$data_dir/prisma/dev.db" ]; then
-        cp "$data_dir/prisma/dev.db" "$snapshot"
-    fi
+    rm -f "$data_dir/prisma/$candidate"
+    echo "Docker yedeği alınamadı, SQLite ile yeniden deneniyor." >&2
+    python3 - "$source_db" "$snapshot" <<'PY'
+import os
+import sqlite3
+import sys
+import tempfile
+import time
+from contextlib import closing
+from pathlib import Path
+
+source, target = map(Path, sys.argv[1:])
+deadline = time.monotonic() + 120
+
+def check_timeout(status, remaining, total):
+    if time.monotonic() > deadline:
+        raise TimeoutError("SQLite yedekleme süresi aşıldı")
+
+with tempfile.TemporaryDirectory(dir=target.parent) as folder:
+    tmp = Path(folder) / "snapshot.db"
+    with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        with closing(sqlite3.connect(tmp)) as out:
+            db.backup(out, pages=256, progress=check_timeout)
+            if out.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+                raise RuntimeError("Yedek bütünlük kontrolünden geçemedi")
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, target)
+PY
 }
