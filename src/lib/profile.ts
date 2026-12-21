@@ -1,3 +1,4 @@
+import { readDesigns } from './designs'
 import { isSafeUrl } from '@/lib/security'
 
 // Profil tablosunda admin panelinden güncellenebilen alanlar.
@@ -7,7 +8,7 @@ export const PROFILE_EDITABLE_FIELDS = [
   'pageTitle', 'pageDescription', 'ogImageUrl', 'faviconUrl',
   'themePreset', 'primaryColor', 'accentColor', 'backgroundColor', 'cardColor', 'textColor',
   'buttonStyle', 'fontFamily', 'borderRadius', 'animationSpeed',
-  'backgroundType', 'backgroundImage', 'backgroundOpacity', 'coverImage', 'layout',
+  'backgroundType', 'backgroundImage', 'backgroundOpacity', 'coverImage', 'layout', 'designSettings',
   'contactEmail', 'contactPhone', 'contactAddress', 'showVCard',
   'darkMode', 'verified', 'badges', 'analyticsRetentionDays',
   'smtpHost', 'smtpPort', 'smtpUser', 'smtpPassword', 'smtpFrom', 'smtpFromName', 'smtpSecure',
@@ -73,6 +74,7 @@ export function isValidTimezone(value: string): boolean {
 
 // Profil kartı alanlarını doğrular/normalleştirir. Hatalıysa { error } döner.
 export function normalizeProfileCard(data: Record<string, any>): { error: string } | null {
+  if (data.designSettings !== undefined) data.designSettings = JSON.stringify(readDesigns(data.designSettings))
   if (data.statusText !== undefined) data.statusText = String(data.statusText ?? '').trim().slice(0, 120)
   if (data.location !== undefined) data.location = String(data.location ?? '').trim().slice(0, 80)
   if (data.timezone !== undefined) {

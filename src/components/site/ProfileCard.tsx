@@ -23,6 +23,7 @@ function parseBadges(value: string): string[] {
 }
 
 interface ProfileCardProps {
+  scene?: boolean
   profile: {
     name: string
     bio: string
@@ -47,13 +48,13 @@ interface ProfileCardProps {
 }
 
 // Profil kartı: geniş ekranda sol sütun, telefonda sayfanın başı. Boş alanlar hiç çizilmez.
-export default function ProfileCard({ profile, showContact }: ProfileCardProps) {
+export default function ProfileCard({ profile, showContact, scene }: ProfileCardProps) {
   const badges = parseBadges(profile.badges)
   const hasChips = !!(profile.statusText || profile.location || profile.timezone)
 
   return (
     <div className="flex flex-col items-center text-center lg:items-start lg:text-left gap-5 text-dynamic-text">
-      <ProfileAvatar src={profile.imageUrl} name={profile.name} />
+      {(!scene || profile.imageUrl) && <ProfileAvatar src={profile.imageUrl} name={profile.name} />}
 
       <div className="w-full">
         <h1 className="max-w-full text-3xl sm:text-4xl lg:text-[2.6rem] font-bold leading-tight tracking-tight inline-flex flex-wrap items-center justify-center lg:justify-start gap-x-2.5 gap-y-1 [overflow-wrap:anywhere]">

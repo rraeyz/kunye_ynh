@@ -161,6 +161,22 @@ for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
   if ((await titleInput.inputValue()) !== 'Tarayıcı testi bloğu') problems.push('satır içi düzenleme formu bloğun verisiyle açılmadı')
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/admin-Linkler_duzenleme.png` })
   await row.getByRole('button', { name: 'Vazgeç' }).click()
+  // Unsaved admin previews must render every scene without changing the public layout.
+  const preview = await adminContext.newPage()
+  watch(preview, 'tasarım önizleme')
+  for (const desktop of ['observatory', 'room', 'cosmic', 'classic']) {
+    const query = encodeURIComponent(JSON.stringify({ desktop }))
+    for (const width of [360, 1440]) {
+      await preview.setViewportSize({ width, height: 900 })
+      await preview.goto(B + '/?designPreview=' + query, { waitUntil: 'networkidle' })
+      await preview.locator('main[data-design="' + desktop + '"]').waitFor({ timeout: 6000 })
+      await noHorizontalScroll(preview, desktop)
+      const images = await preview.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(n => n.includes('/designs/')))
+      if (images.some(n => !n.endsWith('/' + desktop + '.webp'))) problems.push(desktop + ': başka tasarım görseli yüklendi')
+      if (SHOTS) await preview.screenshot({ path: SHOTS + '/' + desktop + width + '.png' })
+    }
+  }
+  await preview.close()
   await adminContext.close()
 }
 

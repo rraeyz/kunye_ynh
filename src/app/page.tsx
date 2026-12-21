@@ -1,3 +1,5 @@
+import Scene from '@/components/site/Scene'
+import { readDesigns } from '@/lib/designs'
 import { prisma } from '@/lib/prisma'
 import LinkButton from '@/components/LinkButton'
 import DynamicBackground from '@/components/DynamicBackground'
@@ -39,7 +41,7 @@ import { headers } from 'next/headers'
 
 export const dynamic = 'force-dynamic'
 
-export default async function Home({ searchParams }: { searchParams?: { link?: string } }) {
+export default async function Home({ searchParams }: { searchParams?: { link?: string; designPreview?: string } }) {
   // /go/[slug] şifreli linkleri /?link=ID ile buraya yönlendirir, şifre penceresi otomatik açılır
   const autoOpenLinkId = parseInt(searchParams?.link || '')
 
@@ -102,6 +104,12 @@ export default async function Home({ searchParams }: { searchParams?: { link?: s
     return true
   })
 
+  const preview = typeof searchParams?.designPreview === 'string' && await isAuthenticated()
+  const settings = readDesigns(preview ? searchParams?.designPreview : profile.designSettings)
+  const mobile = /Mobile|Android|iPhone/i.test(headers().get('user-agent') || '')
+  const design = mobile && settings.mobile ? settings.mobile : settings.desktop
+  const classic = design === 'classic'
+  const options = settings.styles[design]
   const isGrid = profile.layout === 'grid'
   // İçi boş bloklar (metni olmayan metin, görselsiz galeri, tarihsiz geri sayım...) hiç yer kaplamasın
   const hasContent = (link: any) => {
@@ -204,7 +212,7 @@ export default async function Home({ searchParams }: { searchParams?: { link?: s
             featured={link.featured}
             thumbnail={link.thumbnail}
             description={link.type === 'contact' ? '' : link.description}
-            variant={isGrid && inRun ? 'tile' : 'row'}
+            variant={(isGrid || design === 'cosmic') && inRun ? 'tile' : 'row'}
           />
         )
     }
@@ -213,6 +221,8 @@ export default async function Home({ searchParams }: { searchParams?: { link?: s
   // Art arda gelen linkler / metinler / proje kartları geniş ekranda yan yana dizilir.
   // "Bento ızgara" düzeninde linkler telefonda da ikişerli kutu olur.
   const runClass = (run: string) => {
+    if (design === 'cosmic' && run !== 'notes') return 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'
+    if (design === 'observatory' && run === 'links' && !isGrid) return 'grid grid-cols-1 gap-2 lg:grid-cols-3'
     if (run === 'links' && isGrid) return 'grid grid-cols-2 gap-3'
     // grid-cols-1 (minmax(0,1fr)): dar ekranda sütun ekran genişliğini aşamaz
     if (run === 'cards') return 'grid grid-cols-1 gap-3 sm:grid-cols-2'
@@ -242,7 +252,7 @@ export default async function Home({ searchParams }: { searchParams?: { link?: s
 
   return (
     <MotionProvider>
-    <main className="min-h-screen relative">
+    <main data-design={design} className="min-h-screen relative">
       {profile.maintenanceMode && (
         <div role="status" className="relative z-20 bg-amber-400 text-black text-sm text-center py-2 px-4">
           Bakım modu açık: ziyaretçiler yalnızca bakım mesajını görüyor. Sen admin olduğun için siteyi normal görüyorsun.
@@ -251,7 +261,7 @@ export default async function Home({ searchParams }: { searchParams?: { link?: s
       {/* "<" kaçışlanır: profil metni script etiketini kapatamasın */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <ThemeScript />
-      <ViewTracker />
+      {!preview && <ViewTracker />}
       <ThemeProvider
         theme={{
           primaryColor: profile.primaryColor,
@@ -263,23 +273,33 @@ export default async function Home({ searchParams }: { searchParams?: { link?: s
           fontFamily: profile.fontFamily,
           borderRadius: profile.borderRadius,
           animationSpeed: profile.animationSpeed,
+          ...(!classic ? {
+            primaryColor: options.accent, accentColor: options.accent, fontFamily: options.font,
+            backgroundColor: design === 'room' ? '#060a19' : '#090d10',
+            cardColor: design === 'room' ? '#10172c' : '#151a1e',
+            textColor: '#fafafa', buttonStyle: 'gradient',
+          } : {}),
         }}
       />
-      <DynamicBackground
+      {classic && <DynamicBackground
         type={profile.backgroundType}
         backgroundColor={profile.backgroundColor}
         primaryColor={profile.primaryColor}
         accentColor={profile.accentColor}
         imageUrl={profile.backgroundImage}
         opacity={profile.backgroundOpacity}
-      />
+      />}
 
       <ThemeToggle />
 
       {/* min-h-screen + flex: içerik kısa olsa da © satırı ekranın en altında durur */}
-      <div className="relative z-10 mx-auto w-full max-w-[1180px] min-h-screen flex flex-col px-5 sm:px-8 pt-20 pb-10 lg:pt-16">
+      <div className={classic ? "relative z-10 mx-auto w-full max-w-[1180px] min-h-screen flex flex-col px-5 sm:px-8 pt-20 pb-10 lg:pt-16" : "scene-wrap"}>
         <div className="flex-1">
-        {profile.coverImage && (
+        {!classic && <Scene design={design} options={options} links={visibleLinks} spots={settings.spots}
+          hasContent={visibleLinks.length > 0} projects={design === 'cosmic' && visibleLinks.some(l => l.type === 'portfolio')}>
+          <ProfileCard scene profile={profile} showContact={profile.showContactButton && contactReady} />
+        </Scene>}
+        {classic && profile.coverImage && (
           // Telefon/tablet: kenardan kenara, sayfanın en üstünde, alt kenarı arka plana yumuşakça karışır.
           // Geniş ekran (lg): içerik genişliğinde, yuvarlak köşeli banner.
           <div className="relative -mx-5 sm:-mx-8 -mt-20 lg:mx-0 lg:mt-0 aspect-[16/9] sm:aspect-[5/2] lg:aspect-[4/1] overflow-hidden cover-banner">
@@ -289,12 +309,19 @@ export default async function Home({ searchParams }: { searchParams?: { link?: s
           </div>
         )}
 
-        <div className={`grid grid-cols-1 gap-8 lg:gap-x-12 lg:gap-y-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] items-start ${profile.coverImage ? '-mt-14 lg:-mt-16' : ''}`}>
-          <aside className="relative min-w-0 lg:col-start-1 lg:row-start-1 lg:px-0">
+        <div className={!classic ? "scene-content" : `grid grid-cols-1 gap-8 lg:gap-x-12 lg:gap-y-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] items-start ${profile.coverImage ? '-mt-14 lg:-mt-16' : ''}`}>
+          {classic && <aside className="relative min-w-0 lg:col-start-1 lg:row-start-1 lg:px-0">
             <ProfileCard profile={profile} showContact={profile.showContactButton && contactReady} />
-          </aside>
+          </aside>}
 
-          <section id="page-blocks" aria-label="İçerik" className={`min-w-0 flex flex-col gap-3 lg:col-start-2 lg:row-start-1 lg:row-span-2 ${profile.coverImage ? 'lg:mt-20' : ''}`}>
+          {!classic && profile.coverImage && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={profile.coverImage} alt="" className="w-full rounded-xl mb-6 max-h-64 object-cover" />
+          )}
+          <section id="page-blocks" aria-label="İçerik" className={`min-w-0 flex flex-col gap-3 lg:col-start-2 lg:row-start-1 lg:row-span-2 ${classic && profile.coverImage ? 'lg:mt-20' : ''}`}>
+            {design === 'cosmic' && visibleLinks.length > 0 && <h2 className="text-3xl font-bold mb-3 tracking-tight">
+              {visibleLinks.some(l => l.type === 'portfolio') ? 'Seçili projeler' : 'Çalışmalarım'}
+            </h2>}
             {announcement && <AnnouncementBar text={announcement.text} url={announcement.url} />}
             {showTabs && <CategoryTabs categories={categories} targetId="page-blocks" />}
             {segments.map((segment) =>

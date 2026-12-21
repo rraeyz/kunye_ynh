@@ -279,7 +279,7 @@ export default function DashboardClient({ initialProfile, initialLinks }: Dashbo
             {activeTab === 'links' && (
               <LinksEditor initialLinks={initialLinks} autoAdd={addLinkRequested} onAutoAddHandled={() => setAddLinkRequested(false)} />
             )}
-            {activeTab === 'theme' && <ThemeEditor initialProfile={initialProfile} />}
+            {activeTab === 'theme' && <ThemeEditor links={initialLinks} initialProfile={initialProfile} />}
             {activeTab === 'analytics' && <AnalyticsDashboard links={initialLinks} />}
             {activeTab === 'messages' && <MessagesPanel onChange={loadUnread} />}
             {activeTab === 'subscribers' && <SubscriberManagement />}

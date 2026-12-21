@@ -24,7 +24,7 @@ interface LinkButtonProps {
   // Başlığın altındaki kısa açıklama (opsiyonel)
   description?: string
   // row: liste satırı, tile: ızgara kutusu (telefonda da ikişerli)
-  variant?: 'row' | 'tile'
+  variant?: 'row' | 'tile' | 'spot'
 }
 
 export default function LinkButton({
@@ -95,7 +95,9 @@ export default function LinkButton({
   const cardClass = `link-card relative bg-dynamic-card rounded-dynamic border border-dynamic transition-colors ${featured ? 'featured-card' : ''}`
 
   let body: React.ReactNode
-  if (featured) {
+  if (variant === 'spot') {
+    body = <span className="spot-label">{lockBadge}<span className="truncate">{title}</span> ↗</span>
+  } else if (featured) {
     // Öne çıkan: geniş ekranda solda görsel, sağda başlık + açıklama
     body = (
       <div className={`${cardClass} overflow-hidden flex flex-col md:flex-row`}>

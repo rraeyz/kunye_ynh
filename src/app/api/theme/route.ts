@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { readDesigns } from '@/lib/designs'
 import { withRevision } from '@/lib/revisions'
 import { prisma } from '@/lib/prisma'
 import { isAuthenticated } from '@/lib/auth'
@@ -25,6 +26,7 @@ export async function PUT(request: NextRequest) {
       backgroundImage,
       backgroundOpacity,
       layout,
+      designSettings,
     } = await request.json()
 
     // İlk profili bul ve güncelle
@@ -50,6 +52,7 @@ export async function PUT(request: NextRequest) {
         backgroundType: backgroundType || 'gradient-blur',
         backgroundImage: backgroundImage || '',
         backgroundOpacity: backgroundOpacity !== undefined ? backgroundOpacity : 100,
+        ...(designSettings !== undefined ? { designSettings: JSON.stringify(readDesigns(designSettings)) } : {}),
         // Sayfa düzeni: classic (liste) | grid (bento ızgara); gönderilmezse değişmez
         ...(layout !== undefined ? { layout: layout === 'grid' ? 'grid' : 'classic' } : {}),
       },

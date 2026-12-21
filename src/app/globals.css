@@ -286,3 +286,90 @@ html.light .stars-bg .star {
 .link-card:hover {
   border-color: var(--color-primary);
 }
+
+/* The original profile grid remains independent of the optional scenes. */
+.scene-wrap { padding-bottom: 2rem; }
+.scene-content, .design-scene {
+  width: min(92%, 1280px);
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.scene-content { padding-top: 2rem; border-top: 1px solid var(--color-border); }
+.scene-content > div:last-child { max-width: 32rem; margin: 2rem auto; }
+.design-scene { display: grid; grid-template-columns: 46% 54%; align-items: center; min-height: 31rem; }
+.scene-profile { position: relative; padding: 5rem 0 3rem; min-width: 0; }
+.scene-profile h1 { font-size: clamp(3rem,6vw,6.8rem); line-height: 1.04; letter-spacing: -.055em; }
+.scene-profile h1::after { content: '.'; color: var(--color-primary); margin-left: -.1em; }
+.scene-profile p { max-width: 35em; font-size: clamp(1rem,1.5vw,1.38rem); }
+.scene-profile .profile-avatar { width: 4rem; height: 4rem; padding: 2px; }
+.scene-profile .max-w-sm { max-width: 23rem; flex-wrap: wrap; }
+.scene-profile button.bg-dynamic-primary, .scene-cta, .scene-content [aria-pressed=true] {
+  color: #090e15; color: color-mix(in srgb, black 95%, var(--color-primary));
+}
+.scene-cta {
+  display: inline-block; margin-top: 1.4rem; background: var(--color-primary);
+  padding: .78rem 1.5rem; border-radius: 3rem; font-weight: 700;
+}
+.scene-cta:hover { filter: brightness(1.12); }
+[data-design=observatory] .design-scene {
+  width: 100%; min-height: clamp(34rem, 47vw, 52rem);
+  padding-inline: max(4%, (100% - 1280px)/2);
+  background: linear-gradient(90deg,#030912f5, #030912a8 38%, transparent 72%),
+    linear-gradient(0deg,var(--color-background),transparent 17%), url(/designs/observatory.webp) 65% center / cover;
+}
+[data-design=observatory] .scene-profile { color-scheme: dark; --color-text: #fff; --color-card:#121e27; }
+[data-design=room] .design-scene { grid-template-columns: 32% 68%; }
+[data-design=room] h1 { font-size: clamp(2.7rem,4vw,5rem); }
+.pixel-stage {
+  position: relative; aspect-ratio: 16/9; background: url(/designs/room.webp) center / contain no-repeat;
+}
+.pixel-spot { position: absolute; width: 30%; }
+.spot-0 { left: 1%; top: 29%; }
+.spot-1 { left: 35%; top: 35%; }
+.spot-2 { right: 1%; top: 22%; }
+.spot-label {
+  display: flex; gap: .3rem; align-items: center; justify-content: center;
+  background: #070d20f5; color: white; border: 1px solid var(--color-primary);
+  padding: .6rem .35rem; border-radius: .65rem; font-size: clamp(.72rem,1.15vw,1rem);
+  font-weight: 600; transition: box-shadow .2s;
+}
+.spot-label:hover { box-shadow: 0 0 1.4rem var(--color-primary); }
+.spot-label::before, .spot-label::after {
+  content: ''; position: absolute; background: var(--color-primary); pointer-events: none;
+  left: 50%; top: 100%; width: 1px; height: clamp(1rem,4vw,4rem);
+}
+.spot-label::after {
+  top: calc(100% + clamp(1rem,4vw,4rem)); width: .6rem; height: .6rem; margin-left: -.3rem;
+  border-radius: 50%; box-shadow: 0 0 12px var(--color-primary);
+}
+.cosmic-sky {
+  position: relative; aspect-ratio: 1.42; overflow: hidden;
+  background: radial-gradient(circle, var(--color-border) 1px, transparent 1.2px) center / 24px 24px;
+  mask-image: radial-gradient(ellipse,black 52%, transparent 74%);
+}
+.cosmic-sky canvas { position: absolute; width: 100%; top: -21%; transform: rotate(-22deg) scaleY(.46); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion=true] .cosmic-sky canvas { animation: galaxy-spin 105s linear infinite; }
+  [data-motion=true] .spot-label::after { animation: beacon 2s ease-in-out infinite alternate; }
+  [data-design=observatory] [data-motion=true] .scene-profile { animation: scene-rise .55s ease-out; }
+}
+@keyframes scene-rise { from { transform: translateY(12px); opacity: .3; } }
+@keyframes galaxy-spin {
+  from { transform: rotate(-22deg) scaleY(.46) rotate(0deg); }
+  to { transform: rotate(-22deg) scaleY(.46) rotate(360deg); }
+}
+@keyframes beacon { to { transform: scale(1.45); } }
+@media(max-width: 900px) {
+  .scene-wrap .design-scene { display: block; min-height: 0; }
+  .scene-profile { text-align: center; padding: 5rem 0 1rem; }
+  .scene-profile h1 { font-size: clamp(2.6rem,10vw,4.6rem); }
+  .scene-profile p { margin-inline: auto; }
+  .pixel-stage, .cosmic-sky { margin: 0 auto 1.5rem; max-width: 36rem; }
+  [data-design=observatory] .design-scene {
+    padding-bottom: min(64vw,22rem);
+    background: linear-gradient(#030912 0%,#030912 36%,transparent 78%,var(--color-background)),
+      url(/designs/observatory.webp) 77% bottom / auto min(96vw,34rem) no-repeat,#030912;
+  }
+  [data-design=observatory] .scene-profile { text-shadow: 0 1px 6px #000; }
+  .spot-label { min-height: 40px; gap: .12rem; }
+}

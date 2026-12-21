@@ -91,3 +91,21 @@ jobs:
       - name: Container logları
         if: always()
         run: docker logs linktree || true
+
+  release-160:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Künye 1.6.0'
+    needs: [check, docker]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish tested version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(node -p 'require("./package.json").version')" = 1.6.0
+          sed -n '2,/^# /{ /^# /!p; }' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create v1.6.0 --target "$GITHUB_SHA" --title "Künye 1.6.0 · Tasarım galerisi" --notes-file "$RUNNER_TEMP/notes.md"

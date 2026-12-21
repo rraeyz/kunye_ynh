@@ -1,4 +1,9 @@
-# Sonraki sürüm
+# 1.6.0
+
+- Görünüm → Tasarım galerisi üzerinden Classic, Observatory, Pixel Room veya Cosmic Portfolio seçilebilir. Mevcut profiller Classic ile açılır ve liste/ızgara ayarları korunur.
+- Telefon için ayrı tasarım, yönetici önizlemesi, bağımsız vurgu rengi, yazı tipi ve sahne hareketleri eklendi.
+- Pixel Room kitabı, bilgisayarı ve teleskobu mevcut bağlantılara bağlar. Cosmic Portfolio proje görsellerini üç sütunda gösterir.
+- Güncelleme profil tablosuna varsayılanı boş ayar olan designSettings alanını ekler. Güncellemeden önce sunucuda veritabanı ve yüklemeleri yedekleyin.
 
 - **Disk:** YunoHost kurulum ve güncellemesi Docker derleme önbelleğini siler (her güncellemede birikip bir ara 140 GB'ı bulmuştu); container günlükleri 3 × 10 MB ile sınırlı.
 - **Bültene özel gönderen adı:** API ile planlanan bülten kendi gönderen adını verebilir (ör. blog bülteni gelen kutusunda "Raeyz | Support" yerine blogun adıyla görünür). Panelden gönderilen e-postalar profildeki adla gitmeye devam eder.

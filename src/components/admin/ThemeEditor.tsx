@@ -1,5 +1,7 @@
 'use client'
 
+import { readDesigns } from '@/lib/designs'
+import DesignGallery, { type Choice } from './DesignGallery'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FaPalette, FaSave, FaUndo } from 'react-icons/fa'
@@ -9,9 +11,10 @@ import SelectMenu from './SelectMenu'
 
 interface ThemeEditorProps {
   initialProfile: any
+  links: Choice[]
 }
 
-export default function ThemeEditor({ initialProfile }: ThemeEditorProps) {
+export default function ThemeEditor({ initialProfile, links }: ThemeEditorProps) {
   const [selectedPreset, setSelectedPreset] = useState(initialProfile?.themePreset || 'purple-dream')
   const [primaryColor, setPrimaryColor] = useState(initialProfile?.primaryColor || '#a855f7')
   const [accentColor, setAccentColor] = useState(initialProfile?.accentColor || '#ec4899')
@@ -24,7 +27,8 @@ export default function ThemeEditor({ initialProfile }: ThemeEditorProps) {
   const [animationSpeed, setAnimationSpeed] = useState(initialProfile?.animationSpeed || 'normal')
   const [backgroundType, setBackgroundType] = useState(initialProfile?.backgroundType || 'gradient-blur')
   const [backgroundImage, setBackgroundImage] = useState(initialProfile?.backgroundImage || '')
-  const [backgroundOpacity, setBackgroundOpacity] = useState(initialProfile?.backgroundOpacity || 100)
+  const [backgroundOpacity, setBackgroundOpacity] = useState(initialProfile?.backgroundOpacity ?? 100)
+  const [settings, setSettings] = useState(() => readDesigns(initialProfile?.designSettings))
   const [layout, setLayout] = useState<string>(initialProfile?.layout || 'classic')
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
@@ -72,6 +76,7 @@ export default function ThemeEditor({ initialProfile }: ThemeEditorProps) {
           backgroundImage,
           backgroundOpacity,
           layout,
+          designSettings: JSON.stringify(settings),
         }),
       })
 
@@ -91,6 +96,7 @@ export default function ThemeEditor({ initialProfile }: ThemeEditorProps) {
   }
 
   const resetToDefault = () => {
+    setSettings(readDesigns(null))
     applyPreset('purple-dream')
     setBackgroundType('gradient-blur')
     setBackgroundImage('')
@@ -119,10 +125,12 @@ export default function ThemeEditor({ initialProfile }: ThemeEditorProps) {
         </button>
       </div>
 
+      <DesignGallery value={settings} change={setSettings} links={links} />
+
       {/* Sayfa Düzeni */}
       <div className="p-6 bg-dark-card rounded-xl border border-gray-800">
         <h3 className="text-lg font-semibold text-white mb-1">Sayfa Düzeni</h3>
-        <p className="text-sm text-gray-400 mb-4">Linklerin nasıl görüneceği. Blokların sırasını Linkler ve Bloklar bölümünden değiştirirsin; geniş ekranda profil kartı solda, bloklar sağda durur.</p>
+        <p className="text-sm text-gray-400 mb-4">Linklerin nasıl görüneceği. Blokların sırasını Linkler ve Bloklar bölümünden değiştirirsin; Classic tasarımında geniş ekranda profil kartı solda, bloklar sağda durur.</p>
         <div className="grid grid-cols-2 gap-3">
           {[
             { value: 'classic', label: 'Satırlar', description: 'Linkler ikon + başlık satırları (geniş ekranda ikişerli)' },

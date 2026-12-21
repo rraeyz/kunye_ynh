@@ -38,6 +38,7 @@ model Profile {
 
   // Sayfa düzeni
   coverImage      String @default("") // Profilin üstündeki kapak görseli
+  designSettings String @default("{}")
   layout          String @default("classic") // classic (liste) | grid (bento ızgara)
 
   // Profil kartı (sitede solda / telefonda üstte duran bölüm)
