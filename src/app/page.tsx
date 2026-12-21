@@ -260,7 +260,7 @@ export default async function Home({ searchParams }: { searchParams?: { link?: s
       )}
       {/* "<" kaçışlanır: profil metni script etiketini kapatamasın */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <ThemeScript />
+      <ThemeScript preferDark={!classic} />
       {!preview && <ViewTracker />}
       <ThemeProvider
         theme={{
@@ -290,7 +290,7 @@ export default async function Home({ searchParams }: { searchParams?: { link?: s
         opacity={profile.backgroundOpacity}
       />}
 
-      <ThemeToggle />
+      <ThemeToggle preferDark={!classic} />
 
       {/* min-h-screen + flex: içerik kısa olsa da © satırı ekranın en altında durur */}
       <div className={classic ? "relative z-10 mx-auto w-full max-w-[1180px] min-h-screen flex flex-col px-5 sm:px-8 pt-20 pb-10 lg:pt-16" : "scene-wrap"}>

@@ -18,7 +18,7 @@ function applyTheme(isDark: boolean) {
   }
 }
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ preferDark = false }: { preferDark?: boolean }) {
   const [darkMode, setDarkMode] = useState(true)
   const [mounted, setMounted] = useState(false)
 
@@ -28,7 +28,7 @@ export default function ThemeToggle() {
     try {
       saved = localStorage.getItem('theme')
     } catch {}
-    const isDark = saved ? saved === 'dark' : !window.matchMedia('(prefers-color-scheme: light)').matches
+    const isDark = saved ? saved === 'dark' : preferDark || !window.matchMedia('(prefers-color-scheme: light)').matches
     document.documentElement.classList.toggle('dark', isDark)
     document.documentElement.classList.toggle('light', !isDark)
     setDarkMode(isDark)
@@ -38,7 +38,7 @@ export default function ThemeToggle() {
     return () => {
       document.documentElement.classList.remove('light', 'dark')
     }
-  }, [])
+  }, [preferDark])
 
   const toggleTheme = () => {
     const newMode = !darkMode

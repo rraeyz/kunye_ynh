@@ -211,6 +211,22 @@ test('blok tipleri, düzen ve öne çıkan link', async () => {
   assert.ok(home.includes('grid grid-cols-2'), 'ızgara düzeni uygulanmalı')
 })
 
+test('tasarımlar: yetkili önizleme, telefon seçimi ve Classic dönüşü', async () => {
+  const save = settings => req('/api/theme', { method: 'PUT', cookie: admin,
+    body: { designSettings: JSON.stringify(settings) } })
+  const html = async (path = '/', headers = {}) => (await req(path, { json: false, headers })).text
+  assert.match(await html('/?designPreview=' + encodeURIComponent('{"desktop":"room"}')), /data-design="classic"/)
+  try {
+    assert.equal((await save({ desktop: 'cosmic', mobile: 'room' })).status, 200)
+    assert.match(await html(), /data-design="cosmic"/)
+    assert.match(await html('/', { 'user-agent': 'iPhone Mobile' }), /data-design="room"/)
+  } finally {
+    assert.equal((await save({ desktop: 'invalid' })).status, 200)
+  }
+  assert.match(await html(), /data-design="classic"/)
+  assert.ok((await html()).includes('grid grid-cols-2'))
+})
+
 test('ziyaretçi sayfası: profil kartı, dinamik bloklar ve sıra', async () => {
   const put = (body) => req('/api/profile', { method: 'PUT', cookie: admin, body })
   assert.equal((await put({ timezone: 'Mars/Olympus' })).status, 400, 'geçersiz saat dilimi reddedilmeli')

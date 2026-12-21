@@ -1,3 +1,4 @@
+import SelectMenu from './SelectMenu'
 import { designs, isDesign, type Settings } from '@/lib/designs'
 import { FONT_FAMILIES } from '@/lib/themes'
 
@@ -34,34 +35,32 @@ export default function DesignGallery({ value, change, links }: {
           </button>
         ))}
       </div>
-      <label className="block text-gray-200">Telefon tasarımı
-        <select className={selectClass} value={value.mobile} onChange={e => change({ ...value, mobile: isDesign(e.target.value) ? e.target.value : '' })}>
-          <option value="">Aynı tasarımı kullan</option>
-          {designs.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-        </select>
-      </label>
+      <div className="text-gray-200">Telefon tasarımı
+        <SelectMenu ariaLabel="Telefon tasarımı" className={selectClass} value={value.mobile}
+          onChange={v => change({ ...value, mobile: isDesign(v) ? v : '' })}
+          options={[{ value: '', label: 'Aynı tasarımı kullan' }, ...designs.map(d => ({ value: d.id, label: d.name }))]} />
+      </div>
       {edit !== 'classic' && <fieldset className="space-y-3 min-w-0">
         <legend>{designs.find(d => d.id === edit)?.name} ayarları</legend>
         <label className="flex gap-3 items-center">Vurgu rengi
           <input type="color" value={style.accent} onChange={e => update({ accent: e.target.value })} />
         </label>
-        <label className="block">Yazı tipi
-          <select className={selectClass} value={style.font} onChange={e => update({ font: e.target.value })}>
-            {FONT_FAMILIES.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}
-          </select>
-        </label>
+        <div>Tasarım yazı tipi
+          <SelectMenu ariaLabel="Tasarım yazı tipi" className={selectClass} value={style.font}
+            onChange={font => update({ font })} options={FONT_FAMILIES.map(f => ({ ...f }))} />
+        </div>
         <label className="flex gap-2"><input type="checkbox" checked={style.motion} onChange={e => update({ motion: e.target.checked })} /> Sahne hareketleri</label>
       </fieldset>}
       {[id, value.mobile].includes('room') && <div className="space-y-3">
         <p className="text-sm text-gray-400">Otomatik seçim görünür bağlantıları sırayla kullanır. Gizli veya süresi dolmuş seçimler gösterilmez.</p>
         {['Kitaplık', 'Bilgisayar', 'Teleskop'].map((label, i) =>
-          <label className="block" key={label}>{label}
-            <select className={selectClass} value={value.spots[i]} onChange={e => change({ ...value, spots: value.spots.map((n, j) => i === j ? Number(e.target.value) : n) })}>
-              <option value={0}>Otomatik</option>
-              {links.filter(l => ['link','portfolio','product','donation','contact'].includes(l.type)).map(l =>
-                <option key={l.id} value={l.id}>{l.title}</option>)}
-            </select>
-          </label>)}
+          <div key={label}>{label}
+            <SelectMenu ariaLabel={label} className={selectClass} value={String(value.spots[i])}
+              onChange={v => change({ ...value, spots: value.spots.map((n, j) => i === j ? Number(v) : n) })}
+              options={[{ value: '0', label: 'Otomatik' }, ...links
+                .filter(l => ['link','portfolio','product','donation','contact'].includes(l.type))
+                .map(l => ({ value: String(l.id), label: l.title }))]} />
+          </div>)}
       </div>}
       <div className="flex flex-wrap gap-4 text-purple-300 underline">
         <a target="_blank" rel="noopener noreferrer" href={preview(false)}>Tasarımı önizle ↗</a>
